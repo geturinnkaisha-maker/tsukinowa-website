@@ -11,7 +11,6 @@ document.querySelectorAll('[data-email]').forEach(a=>{a.href='mailto:'+config.em
 document.querySelectorAll('[data-email-text]').forEach(e=>{e.textContent=config.email;});
 if(lineUrl){document.querySelectorAll('[data-line-pending]').forEach(e=>e.hidden=true);document.querySelectorAll('[data-line]').forEach(a=>{a.href=lineUrl;a.textContent=a.dataset.lineLabel||(a.closest('.mobile-contact')?'LINE':'LINEで相談');});const direct=document.querySelector('[data-line-direct]');if(direct){direct.hidden=false;direct.href=lineUrl;document.querySelector('[data-line-status]').textContent='写真を添えて、お気軽にご相談ください。';}}
 if(config.logoUrl){document.querySelectorAll('.logo-slot').forEach(slot=>{const img=document.createElement('img');img.addEventListener('error',()=>{slot.replaceChildren();},{once:true});img.src=config.logoUrl;img.alt='月輪合同会社 ロゴ';slot.replaceChildren(img);slot.setAttribute('aria-hidden','true');});}
-document.querySelectorAll('[data-price]').forEach(e=>{e.textContent=config.price;});
 
 const qrPath = typeof config.lineQrImage === 'string' && /^assets\/images\/[a-zA-Z0-9/_-]+\.(png|jpe?g|webp|svg)$/.test(config.lineQrImage) ? config.lineQrImage : null;
 // Keep the slot visible without requesting a missing asset until a real QR is uploaded.

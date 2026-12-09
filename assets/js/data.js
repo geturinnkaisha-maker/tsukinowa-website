@@ -4,6 +4,5 @@ window.SITE = {
   "lineQrReady": true,
   "logoUrl": "assets/images/logo/company-logo.svg",
   "phone": "070-3887-7789",
-  "email": "geturinnkaisha@gmail.com",
-  "price": "1,400"
+  "email": "geturinnkaisha@gmail.com"
 };
