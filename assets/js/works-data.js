@@ -28,6 +28,20 @@ window.WORKS_CATEGORIES = [
 */
 window.WORKS_DATA = [
   {
+    "id": "itabashi-cat-wallpaper",
+    "title": "猫の引っかき傷によるクロス張替え",
+    "category": "クロス張替え",
+    "date": "",
+    "publishedAt": "2026-12-09",
+    "area": "東京都板橋区",
+    "propertyType": "",
+    "description": "板橋区で、猫の引っかき傷で傷んだ壁のクロスを張り替えました。窓と木目の枠の間にある、同じ角の施工前と施工後です。",
+    "beforeImage": "assets/images/works/real/itabashi-cat-wallpaper/before.webp",
+    "afterImage": "assets/images/works/real/itabashi-cat-wallpaper/after.webp",
+    "imageType": "real",
+    "published": true
+  },
+  {
     "id": "white-grain-door",
     "title": "白木目ドア補修",
     "category": "ドア補修",
