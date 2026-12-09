@@ -6,9 +6,35 @@
 .local-photos img{width:100%;aspect-ratio:3/4;display:block;object-fit:contain;background:#f3f0e9}
 .local-photos figcaption{font-size:clamp(.73rem,2.8vw,.94rem);margin-top:.35rem;color:#4a473e}.local-next{margin-top:1.25rem}
 @media(max-width:680px){.local-services,.local-cases{grid-template-columns:1fr}}
+
+/* The real before/after photos share the quote section, without moving the case gallery. */
+.local-photo-intro{position:relative;isolation:isolate;display:grid;align-items:end;max-width:72rem;min-height:clamp(22rem,39vw,31rem);padding:5.25rem clamp(1rem,4vw,3rem) clamp(1.5rem,4.1vw,3rem);overflow:hidden;color:#fffdf7;background:#302821;border-radius:.5rem}
+.local-photo-intro .quote-photos,.local-photo-intro .quote-photos::after{position:absolute;inset:0;margin:0}
+.local-photo-intro .quote-photos{z-index:-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.local-photo-intro .quote-photos::after{content:"";background:linear-gradient(180deg,rgba(21,17,12,.15) 0%,rgba(21,17,12,.23) 29%,rgba(21,17,12,.77) 63%,rgba(21,17,12,.84) 100%);pointer-events:none}
+.local-photo-intro .quote-photos figure{position:relative;min-width:0;margin:0;overflow:hidden}
+.local-photo-intro .quote-photos figure+figure{border-left:1px solid rgba(255,250,242,.43)}
+.local-photo-intro .quote-photos img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:50% 51%}
+.local-photo-intro .quote-photos figcaption{position:absolute;z-index:1;top:.8rem;left:.8rem;padding:.24rem .58rem;border:1px solid rgba(255,255,255,.62);border-radius:.22rem;background:rgba(27,23,18,.83);color:#fffdf7;font-size:.8rem;line-height:1.45}
+.local-photo-intro .quote-content{max-width:45rem;margin-inline:auto;text-align:center}
+.local-photo-intro .quote-location{margin:0 0 .44rem;color:#ffe4b6;font-weight:700;font-size:.93rem;line-height:1.4}
+.local-photo-intro h2{margin:0 0 .55rem;color:#fffdf7;font-size:clamp(1.46rem,3.7vw,2.8rem);line-height:1.33;text-wrap:balance}
+.local-photo-intro .quote-copy{margin:0 auto;color:#fffdf7;font-size:clamp(.84rem,1.55vw,1rem);line-height:1.65}
+.local-photo-intro .local-actions{justify-content:center;gap:.56rem;margin-top:.86rem}
+.local-photo-intro .local-actions .button{width:auto;min-height:44px;padding:.58rem .82rem;font-size:.82rem;line-height:1.35;white-space:normal}
+.local-photo-intro .local-actions .primary{border-color:#f5e5c6;background:#f5e5c6;color:#34291b}
+.local-photo-intro .local-actions .line{border-color:#fffdf7;background:#2a261e;color:#fffdf7}
+.local-photo-intro .local-actions a:focus-visible{outline:2px solid #fffdf7;outline-offset:3px}
+@media(max-width:600px){
+ .local-photo-intro{min-height:0;padding:6.95rem .78rem 1.22rem}
+ .local-photo-intro .quote-photos img{object-position:50% 49%}
+ .local-photo-intro .quote-photos figcaption{left:.54rem;top:.54rem}
+ .local-photo-intro .quote-copy{max-width:29ch}
+ .local-photo-intro .local-actions .button{flex:1 1 7.6rem;max-width:13rem;padding:.48rem .34rem;font-size:.76rem}
+}
 </style></head><body><a class="skip" href="#main">本文へ移動</a><header class="header"><a class="brand" href="index.html"><span class="logo-slot" aria-hidden="true"></span><span><strong>月輪合同会社</strong><small>GETURIN LLC</small><span class="brand-tag">住まいの安心を、月のように。</span></span></a><button class="menu-toggle" aria-controls="navigation" aria-expanded="false" aria-label="メニューを開く"><span></span><span></span><span></span></button><nav id="navigation" aria-label="メインメニュー"><a href="index.html">トップ</a><a href="index.html#services">サービス</a><a href="works.html">施工事例</a><a href="index.html#pricing">料金</a><a href="index.html#area">対応エリア</a><a href="company.html">会社概要</a><a href="contact.html" class="nav-contact">お問い合わせ</a></nav></header><main id="main" class="local-service">
 <div class="page-heading wrap"><p class="breadcrumb"><a href="index.html">トップ</a> / <a href="index.html#services">サービス</a> / 板橋区</p><h1>板橋区のクロス張替え・壁紙補修</h1><p class="section-label">ITABASHI</p></div>
-<section class="section wrap local-intro" aria-label="板橋区の内装工事のご案内"><p>東京都板橋区を拠点に、現地へお伺いします。</p><h2>壁一面から。写真でかんたん見積り。</h2><p>気になる壁紙の傷や剥がれ、退去後のお部屋の張替えまで。施工する範囲を確認し、作業前に総額をご案内します。</p><div class="local-actions"><a class="button primary" href="contact.html#inquiry-heading">無料見積りを相談する</a><a class="button line" data-line data-line-label="LINEで写真を送る" href="https://line.me/ti/p/m7O5HD_iVK">LINEで写真を送る</a></div></section>
+<section class="section wrap local-intro local-photo-intro" aria-label="板橋区の内装工事のご案内"><div class="quote-photos"><figure><img src="assets/images/works/real/itabashi-cat-wallpaper/before.webp" alt="猫の引っかき傷で傷んだ壁角のクロス：張替え前" width="900" height="1200" decoding="async"><figcaption>施工前</figcaption></figure><figure><img src="assets/images/works/real/itabashi-cat-wallpaper/after.webp" alt="猫の引っかき傷で傷んだ壁角のクロス：張替え後" width="900" height="1200" decoding="async"><figcaption>施工後</figcaption></figure></div><div class="quote-content"><p class="quote-location">東京都板橋区を拠点に、現地へお伺いします。</p><h2>壁一面から。写真でかんたん見積り。</h2><p class="quote-copy">気になる壁紙の傷や剥がれ、退去後のお部屋の張替えまで。施工する範囲を確認し、作業前に総額をご案内します。</p><div class="local-actions"><a class="button primary" href="contact.html#inquiry-heading">無料見積りを相談する</a><a class="button line" data-line data-line-label="LINEで写真を送る" href="https://line.me/ti/p/m7O5HD_iVK">LINEで写真を送る</a></div></div></section>
 <section class="section wash"><div class="wrap"><h2>ご相談いただける工事</h2><div class="local-services">
 <article class="local-card"><h3>壁一面・お部屋の張替え</h3><p>一面だけの張替えも、お部屋全体の張替えもご相談ください。</p></article>
 <article class="local-card"><h3>壁紙・壁穴・ドアの部分補修</h3><p>傷や穴の大きさと周辺の状態を確認し、部分補修で対応できるかご案内します。</p></article>
