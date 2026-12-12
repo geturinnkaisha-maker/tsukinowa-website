@@ -13,8 +13,11 @@ if parts.scheme!='https' or not parts.hostname or parts.query or parts.fragment:
 base=args.base_url.rstrip('/')+'/'
 root=Path(__file__).resolve().parents[1]
 urls=[]
-for page in sorted(root.glob('*.html')):
- url=base+('' if page.name=='index.html' else page.name)
+for page in sorted([*root.glob('*.html'), *root.glob('services/*.html')]):
+ if re.fullmatch(r'google[0-9a-f]+\.html',page.name):
+  continue
+ rel=page.relative_to(root).as_posix()
+ url=base+('' if rel=='index.html' else rel)
  text=page.read_text()
  canonical=f'<link rel="canonical" href="{escape(url, {chr(34): "&quot;"})}">'
  og=f'<meta property="og:url" content="{escape(url, {chr(34): "&quot;"})}">'
