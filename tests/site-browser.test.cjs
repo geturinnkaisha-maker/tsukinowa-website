@@ -6,6 +6,8 @@ const { chromium } = require('playwright');
 const root = process.cwd();
 const requests = [], failures = [], errors = [];
 const screenshots = process.env.SCREENSHOT_DIR;
+const servicePaths = ['cross','restoration','wall-hole','flooring','baseboard','door'].map(slug=>`services/${slug}.html`);
+const publicPages = ['index.html','works.html','contact.html','company.html','privacy.html','legal.html','itabashi-wallpaper.html','works-shinjuku-wallpaper.html',...servicePaths];
 if (screenshots) fs.mkdirSync(screenshots,{recursive:true});
 const types = {'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.svg':'image/svg+xml','.jpg':'image/jpeg','.png':'image/png'};
 const server = http.createServer((req,res) => {
@@ -32,9 +34,9 @@ const server = http.createServer((req,res) => {
         await Promise.all(Array.from(document.images,image=>image.decode().catch(()=>{})));
       });
     }
-    for (const width of [320,390,768,1440]) {
+    for (const width of [320,390,768,1280]) {
       await page.setViewportSize({width,height:900});
-      for (const file of ['index.html','works.html','contact.html','company.html','privacy.html','legal.html']) {
+      for (const file of publicPages) {
         await load(file);
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth), `${file} overflows at ${width}`);
         assert.ok(await page.locator('meta[name="robots"]').evaluateAll(tags => tags.every(tag => !/noindex/i.test(tag.content))));
@@ -45,7 +47,7 @@ const server = http.createServer((req,res) => {
             return css.objectFit === 'contain' && css.aspectRatio === 'auto' &&
               Math.abs(rect.width / rect.height - img.naturalWidth / img.naturalHeight) < 0.005;
           })), `complete image ratio: ${file} at ${width}`);
-          assert.equal(await page.locator('[data-works] .work').count(), file === 'index.html' ? 4 : 7);
+          assert.equal(await page.locator('[data-works] .work').count(), file === 'index.html' ? 4 : 8);
           if (file === 'works.html') {
             const pet = page.locator('#wallpaper-restoration');
             assert.equal(await pet.locator('h3').innerText(),'ペットによる壁面破損の補修');
@@ -56,13 +58,13 @@ const server = http.createServer((req,res) => {
             const item = page.locator('#'+id);
             assert.equal(await item.locator('h3').innerText(),title);
             assert.equal(await item.locator('.work-tag').innerText(),category);
-            assert.equal(await item.locator('p').count(),0);
+            assert.ok((await item.innerText()).includes(file==='works.html'?'施工内容':title));
           }
         }
         if (['index.html','contact.html'].includes(file)) {
           assert.equal(await page.locator('[data-line-qr-placeholder]').isVisible(),false);
           assert.equal(await page.locator('[data-line-qr-image]').isVisible(),true);
-          assert.equal(await page.locator('[data-line-qr-image]').getAttribute('src'),'assets/images/line/line-qr.png');
+          assert.match(await page.locator('[data-line-qr-image]').getAttribute('src'),/assets\/images\/line\/line-qr\.png$/);
           assert.ok(await page.locator('[data-line-qr-image]').evaluate(img=>img.naturalWidth===900 && img.naturalHeight===900));
         }
         if (file === 'index.html') {
@@ -79,18 +81,25 @@ const server = http.createServer((req,res) => {
             return img.naturalWidth>0 && css.objectFit==='contain' && css.aspectRatio==='auto' &&
               Math.abs(rect.width/rect.height-img.naturalWidth/img.naturalHeight)<0.005;
           })), `repair photo ratios at ${width}`);
-          if(width===1440) assert.ok(await repair.evaluate(el=>el.querySelector('.service-repair-examples').getBoundingClientRect().right<=el.querySelector('.service-copy').getBoundingClientRect().left));
+          if(width===1280) assert.ok(await repair.evaluate(el=>el.querySelector('.service-repair-examples').getBoundingClientRect().right<=el.querySelector('.service-copy').getBoundingClientRect().left));
           if(screenshots) await repair.screenshot({path:path.join(screenshots,`repair-${width}.png`)});
           assert.equal(await page.locator('.advantage').count(),3);
-          assert.match(await page.locator('#personal-pricing .price').innerText(),/1,400円\/㎡/);
-          assert.match(await page.locator('#personal-pricing h3').innerText(),/材工込み/);
+          assert.match(await page.locator('#personal-pricing .price-reference').innerText(),/1,400円\/m.*材料・施工費込み/);
+          assert.match(await page.locator('#personal-pricing .price-note').innerText(),/最低施工料金.*出張費/);
+          assert.match(await page.locator('.site-proof').innerText(),/400件以上[\s\S]*200件以上[\s\S]*T7040003023888/);
+          assert.deepEqual((await page.locator('[data-services] a').evaluateAll(a=>a.map(x=>x.getAttribute('href')))).sort(),[...servicePaths].sort());
         }
         if (file === 'contact.html') {
-          assert.equal(await page.locator('form, input, textarea, button[type="submit"]').count(),0);
-          assert.equal(await page.locator('script[src*="contact.js"]').count(),0);
+          assert.equal(await page.locator('form#inquiry').count(),1);
+          assert.equal(await page.locator('form#inquiry [data-step]').count(),4);
           assert.deepEqual(await page.locator('.contact-methods h3').allTextContents(), ['LINE','お電話','メール']);
-          assert.ok(!/準備中|送信する|お問い合わせ・無料見積り/.test(await page.locator('main').innerText()));
+          assert.equal(await page.locator('#work option[value=""]').count(),1);
         }
+        const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').first().textContent());
+        assert.equal(schema['@type'],'LocalBusiness');
+        assert.ok(schema.name==='月輪合同会社' && schema.telephone.includes('3887-7789'));
+        assert.equal(await page.locator('meta[name="description"]').count(),1);
+        assert.ok((await page.title()).trim());
         assert.ok(await page.locator('[data-phone]').evaluateAll(links=>links.every(link=>link.getAttribute('href')==='tel:070-3887-7789')));
         assert.ok(await page.locator('[data-email]').evaluateAll(links=>links.every(link=>link.getAttribute('href')==='mailto:geturinnkaisha@gmail.com')));
         assert.ok(await page.locator('[data-line]').evaluateAll(links=>links.every(link=>link.getAttribute('href')==='https://line.me/ti/p/m7O5HD_iVK')));
@@ -105,11 +114,11 @@ const server = http.createServer((req,res) => {
     assert.equal(await page.locator('#pet-wall-repair').count(),0);
     assert.ok(!/AI生成・施工事例ではありません/.test(await page.locator('body').innerText()));
     await load('works.html');
-    assert.equal(await page.locator('[data-works] .work').count(),7);
-    assert.equal(await page.locator('.comparison img').count(),14);
-    for(const [label,count] of [['ドア補修',2],['壁面補修',2],['クロス張替え',1],['CF・床施工',1],['その他内装補修',1],['すべて',7]]) {
+    assert.equal(await page.locator('[data-works] .work').count(),8);
+    assert.equal(await page.locator('.comparison img').count(),16);
+    for(const [label,count] of [['ドア補修',2],['壁面補修',2],['クロス張替え',2],['CF・床施工',1],['その他内装補修',1],['すべて',8]]) {
       await page.getByRole('button',{name:label,exact:true}).click();
-      assert.equal(await page.locator('[data-works] .work').count(),count);
+      assert.equal(await page.locator('[data-works] .work:visible').count(),count);
     }
     const original = page.locator('#white-grain-door .work-photo-link').first();
     assert.equal(await original.getAttribute('href'), 'assets/images/works/real/white-grain-door/before.webp');
@@ -119,10 +128,10 @@ const server = http.createServer((req,res) => {
     await photoPage.close();
     await page.getByRole('button',{name:'壁面補修',exact:true}).click();
     await page.evaluate(()=>location.hash='wood-grain-door');
-    await page.waitForFunction(()=>document.getElementById('wood-grain-door'));
-    assert.equal(await page.locator('[data-works] .work').count(),7);
-    await load('contact.html?service=内装補修');
-    assert.equal(await page.locator('form, input, textarea').count(),0);
+    await page.locator('#wood-grain-door').waitFor({state:'visible'});
+    assert.equal(await page.locator('[data-works] .work').count(),8);
+    await load('contact.html?service='+encodeURIComponent('内装補修'));
+    assert.equal(await page.locator('#work').inputValue(),'壁の穴・キズ補修');
     assert.equal(await page.locator('[data-line-direct]').isVisible(),false);
     await page.setViewportSize({width:1440,height:900});
     assert.equal(await page.locator('[data-line-qr]').isVisible(),true);
@@ -147,50 +156,43 @@ const server = http.createServer((req,res) => {
     assert.equal(await page.locator('[data-line-qr-placeholder]').isVisible(),true);
     await page.unroute('**/assets/images/line/line-qr.png');
     await page.unroute('**/assets/js/data.js*');
-    // Five/six synthetic records expose the latest-four cap and all-items behavior.
-    // Reuse only real paired fixture bytes for deterministic local test requests.
-    await page.route('**/assets/js/works-data.js*',route=>route.fulfill({contentType:'text/javascript',body:`window.WORKS_DATA=Array.from({length:6},(_,i)=>({id:'fixture-'+i,title:'Fixture '+i,category:'追加カテゴリ',date:'2026-0'+(i+1),publishedAt:'2026-10-05',imageType:'real',published:true,beforeImage:'assets/images/works/real/fixture-'+i+'/before.webp',afterImage:'assets/images/works/real/fixture-'+i+'/after.webp'}));`}));
-    await page.route('**/works/real/fixture-*/*.webp',route=>route.fulfill({contentType:'image/webp',body:fs.readFileSync('assets/images/works/real/wood-grain-door/before.webp')}));
-    await load('index.html');
-    assert.deepEqual(await page.locator('[data-works] .work').evaluateAll(items=>items.map(item=>item.id)),['fixture-5','fixture-4','fixture-3','fixture-2']);
-    await load('works.html'); assert.equal(await page.locator('[data-works] .work').count(),6);
-    await page.getByRole('button',{name:'追加カテゴリ'}).click();assert.equal(await page.locator('[data-works] .work').count(),6);
-    // A failed image hides its entire case and the homepage fills from the next complete case.
-    await page.route('**/works/real/fixture-5/after.webp',route=>route.fulfill({contentType:'image/webp',body:'unavailable-image-fixture'}));
-    await load('index.html');
-    assert.deepEqual(await page.locator('[data-works] .work').evaluateAll(items=>items.map(item=>item.id)),['fixture-4','fixture-3','fixture-2','fixture-1']);
-    await load('works.html');
-    assert.equal(await page.locator('[data-works] .work').count(),5);
-    assert.equal(await page.locator('#fixture-5').count(),0);
-    assert.ok(!/写真を確認中|施工写真は掲載準備中/.test(await page.locator('[data-works]').innerText()));
-    await page.unroute('**/works/real/fixture-5/after.webp');
-    await page.unroute('**/assets/js/works-data.js*');
-    // Drafts with absent files, missing Before/After, and blank metadata request no images.
-    await page.route('**/assets/js/works-data.js*',route=>route.fulfill({contentType:'text/javascript',body:fs.readFileSync('assets/js/works-data.js','utf8')+`
-      const base={id:'hidden-fixture',title:'Hidden',category:'穴補修',imageType:'real',published:true,beforeImage:'assets/images/works/real/hidden-fixture/before.webp',afterImage:'assets/images/works/real/hidden-fixture/after.webp'};
-      window.WORKS_DATA.push({...base,published:false},{...base,afterImage:''},{...base,beforeImage:''},{...base,title:' '},{...base,category:''});
-    `}));
+    // The gallery and service links are present in the original HTML.
+    const noScript = await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:900}});
+    const staticPage = await noScript.newPage();
     for (const file of ['index.html','works.html']) {
-      await load(file);
-      assert.equal(await page.locator('[data-works] .work').count(),file === 'index.html' ? 4 : 7);
-      assert.equal(await page.locator('#hidden-fixture').count(),0);
-      assert.ok(!/施工準備中|施工写真は掲載準備中/.test(await page.locator('[data-works]').innerText()));
+      await staticPage.goto(`${base}/${file}`);
+      assert.equal(await staticPage.locator('[data-works] .work:visible').count(),file==='index.html'?4:8);
+      assert.ok(await staticPage.locator('[data-works] img').evaluateAll(images=>images.every(img=>img.alt && img.getAttribute('src'))));
+      if (file==='works.html') assert.ok(await staticPage.locator('[data-works] .work').evaluateAll(works=>works.every(w=>w.textContent.includes('施工内容'))));
     }
-    assert.equal(await page.getByRole('button',{name:'穴補修',exact:true}).count(),0);
-    assert.equal(requests.filter(request=>request.url.includes('hidden-fixture') || request.url.includes('/_template/')).length,0);
-    await page.unroute('**/assets/js/works-data.js*');
-    await page.route('**/assets/js/works-data.js*',route=>route.fulfill({contentType:'text/javascript',body:'window.WORKS_DATA=[];'}));
-    await load('works.html');
-    assert.equal(await page.locator('[data-works]').innerText(),'');
-    assert.equal(await page.locator('[data-works] .work').count(),0);
-    await page.unroute('**/assets/js/works-data.js*');
-    await page.route('**/assets/js/services-data.js*',route=>route.fulfill({contentType:'text/javascript',body:fs.readFileSync('assets/js/services-data.js','utf8')+'window.SERVICES_DATA.push({title:"内装デザイン",description:"テスト用追加サービス"});'}));
-    await load('index.html');assert.equal(await page.locator('[data-services] .service-row').count(),5);
-    await load('contact.html?service=内装デザイン');assert.equal(await page.locator('form, input, textarea').count(),0);
+    assert.equal(await staticPage.locator('script[src*="works-data.js"]').count(),0);
+    await noScript.close();
+    // Link targets are actual pages or anchors; no external form is submitted.
+    const byHref = new Map();
+    for (const file of publicPages) {
+      await page.goto(`${base}/${file}`);
+      for (const href of await page.locator('a[href]').evaluateAll(links=>links.map(a=>a.href))) {
+        const url = new URL(href);
+        if (url.origin === base && !byHref.has(href)) byHref.set(href,file);
+      }
+    }
+    for (const [href,source] of byHref) {
+      const u = new URL(href),response = await context.request.get(href);
+      assert.ok(response.ok(),`${source}: broken ${u.pathname}`);
+      if (u.hash) {
+        const id = decodeURIComponent(u.hash.slice(1));
+        const body = await response.text();
+        assert.ok(body.includes(`id="${id}"`) || body.includes(`id='${id}'`),`${source}: missing ${u.pathname}${u.hash}`);
+      }
+    }
+    for (const [from,to] of [['クロス張替え','クロス張替え'],['原状回復','退去後の原状回復'],['壁穴補修','壁の穴・キズ補修'],['CF・床施工','クッションフロア・フロアタイル'],['巾木','巾木'],['ドア補修','ドア・建具の補修']]) {
+      await load('contact.html?service='+encodeURIComponent(from));
+      assert.equal(await page.locator('#work').inputValue(),to);
+    }
     assert.equal(requests.filter(request=>request.method!=='GET').length,0);
     assert.ok(requests.some(request=>request.url.includes('/assets/images/line/line-qr.png')));
     assert.deepEqual(await page.evaluate(()=>({local:localStorage.length,session:sessionStorage.length})),{local:0,session:0});
     assert.deepEqual(failures,[]);assert.deepEqual(errors,[]);
-    console.log('PASS: 6 pages × 4 widths, no noindex, contacts, LINE, full photo ratios, latest 4/all/filter/hash, hidden drafts/incomplete/failed-image cases, no empty cards or future category filters, no resource errors.');
+    console.log('PASS: all public pages at four widths, LocalBusiness metadata, QR and LINE, static case photos with JS off, category enhancements, six inquiry shortcuts and internal links.');
   } finally { await browser.close(); }
 })().catch(error=>{console.error(error);process.exitCode=1;}).finally(()=>server.close());

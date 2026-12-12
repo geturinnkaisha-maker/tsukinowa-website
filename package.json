@@ -2,6 +2,8 @@
   "name": "tsukinowa-website",
   "private": true,
   "scripts": {
+    "build:works": "node tools/build-works.cjs",
+    "check:works": "node tools/build-works.cjs --check",
     "test": "node --test tests/works-data.test.cjs",
     "test:browser": "node tests/site-browser.test.cjs"
   },

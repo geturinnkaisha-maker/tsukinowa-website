@@ -329,3 +329,16 @@ footer{padding-top:44px}.footer-grid{gap:36px}
 .service-repair-pair figure{min-width:0}
 .service-row .service-repair-pair img{width:100%;height:auto;aspect-ratio:auto;object-fit:contain}
 .service-repair-pair figcaption{position:static;margin-top:4px;font-size:12px}
+
+/* Content additions: retain existing brand typography, palette and breakpoints. */
+.site-proof{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 30px;margin:28px 0 0;padding-top:20px;border-top:1px solid var(--line)}
+.site-proof dt{font-size:14px;color:var(--muted)}
+.site-proof dd{margin:2px 0 0;font:500 clamp(22px,2.2vw,30px)/1.5 var(--serif)}
+.site-proof .registration-proof{font:500 16px/1.6 var(--sans);overflow-wrap:anywhere}
+.service-sub-links{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:start}
+.price-reference strong{font:500 24px/1.5 var(--serif);white-space:nowrap}
+@media(max-width:600px){
+  .site-proof{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .site-proof>div:last-child{grid-column:1/-1}
+  .site-proof dt{font-size:13px}
+}

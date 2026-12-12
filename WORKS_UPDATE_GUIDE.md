@@ -3,10 +3,11 @@
 1. 新建 `assets/images/works/real/<case-id>/`（小写英文字母、数字、连字符）。
 2. 准备同一施工位置的真实 Before / After 原图，不修改施工内容、不生成 After。
 3. 安装 Pillow 后运行 `python3 tools/prepare_work_images.py <case-id> <before原图> <after原图>`。自动方向校正、等比例缩至最长边1600px、压缩为 `before.webp` / `after.webp`，移除 EXIF，不裁切、不覆盖原图；目标约300KB，复杂照片可能略超出。
-4. 上传两张照片后，在 `assets/js/works-data.js` 追加记录，复制顶部注释模板，先保持 `published: false`。填写已确认的 `date`（YYYY-MM）；不明时留空。`publishedAt` 填实际首次发布日（YYYY-MM-DD），地区/物业可留空。照片配齐、固定路径可打开并检查后设置 `imageType: "real"`，最后改 `published: true`。
-5. 首页自动显示最新4条，Works 自动显示全部并生成类别筛选。排序先用施工年月，缺失时用首次发布日；同年月按发布日排序，再按 id 稳定排序。不需要修改 HTML 或页面结构。提交新分支/PR，合并后现有 Pages 流程发布。
+4. 上传两张照片后，在 `assets/js/works-data.js` 追加记录，复制顶部注释模板，先保持 `published: false`。填写已确认的 `date`（YYYY-MM）；不明时留空。`publishedAt` 填实际首次发布日（YYYY-MM-DD），地区用区名，不写详细地址；地区、施工面积（含单位）、工期、物业等未确认时留空。可填写 beforeAlt / afterAlt，说明真实照片内容，不写个人信息。照片配齐、固定路径可打开并检查后设置 `imageType: "real"`，最后改 `published: true`。
+5. 运行 `npm run build:works`，生成首页及施工事例页的静态 HTML。首页沿用固定精选的排序，未指定精选则按施工年月（缺失时为首次发布日）取最新4条；施工事例页展示全部案例，JavaScript 只提供分类筛选。不要直接改生成区域。
+6. 运行 `npm test`（已检查生成区域与数据同步）和 `npm run test:browser`。把数据、真实照片及生成后的两个 HTML 一起提交到新分支，待审核批准后发布。
 
-WORKS 只接收 `real` 且位于对应 case 文件夹的完整 WebP 对。未发布、AI/示意目录、空标题/分类的记录不进入列表。渲染前检查两张真实图片能否加载，缺图则隐藏整条案例，不显示空卡或准备中卡；首页从完整记录取最新4条。路径检查不能鉴别照片真伪，维护者仍须核实来源。发布前运行 `node --test tests/works-data.test.cjs` 核查已发布图片实际存在，避免404。
+WORKS 只接收 `real` 且位于对应 case 文件夹的完整 WebP 对。不发布草稿和标题/分类为空的案例；如果已发布记录有正确的照片路径但缺少文件，构建失败，不生成该版本。路径检查不能鉴别照片真伪，维护者仍须核实来源。页面不依赖 JavaScript 加载案例内容。
 
 分类候选与空白模板统一放在 `works-data.js` 顶部，不公开任何虚构实绩。目录模板 `assets/images/works/real/_template/README.md` 不被前台读取。当前为 GitHub Pages，无后台上传；网页维护最短步骤见 CONTENT_UPDATE_GUIDE.md。
 
