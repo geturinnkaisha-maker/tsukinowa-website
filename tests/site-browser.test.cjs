@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
 const root = process.cwd();
 const requests = [], failures = [], errors = [];
 const screenshots = process.env.SCREENSHOT_DIR;
-const servicePaths = ['cross','restoration','wall-hole','flooring','baseboard','door'].map(slug=>`services/${slug}.html`);
+const servicePaths = ['cross','restoration','wall-hole','flooring','baseboard','door','screen'].map(slug=>`services/${slug}.html`);
 const publicPages = ['index.html','works.html','contact.html','company.html','privacy.html','legal.html','itabashi-wallpaper.html','works-shinjuku-wallpaper.html',...servicePaths];
 if (screenshots) fs.mkdirSync(screenshots,{recursive:true});
 const types = {'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.svg':'image/svg+xml','.jpg':'image/jpeg','.png':'image/png'};
@@ -197,7 +197,7 @@ const server = http.createServer((req,res) => {
         assert.ok(body.includes(`id="${id}"`) || body.includes(`id='${id}'`),`${source}: missing ${u.pathname}${u.hash}`);
       }
     }
-    for (const [from,to] of [['クロス張替え','クロス張替え'],['原状回復','退去後の原状回復'],['壁穴補修','壁の穴・キズ補修'],['CF・床施工','クッションフロア・フロアタイル'],['巾木','巾木'],['ドア補修','ドア・建具の補修']]) {
+    for (const [from,to] of [['クロス張替え','クロス張替え'],['原状回復','退去後の原状回復'],['壁穴補修','壁の穴・キズ補修'],['CF・床施工','クッションフロア・フロアタイル'],['巾木','巾木'],['ドア補修','ドア・建具の補修'],['網戸張替え','網戸張替え']]) {
       await load('contact.html?service='+encodeURIComponent(from));
       assert.equal(await page.locator('#work').inputValue(),to);
     }
@@ -205,6 +205,6 @@ const server = http.createServer((req,res) => {
     assert.ok(requests.some(request=>request.url.includes('/assets/images/line/line-qr.png')));
     assert.deepEqual(await page.evaluate(()=>({local:localStorage.length,session:sessionStorage.length})),{local:0,session:0});
     assert.deepEqual(failures,[]);assert.deepEqual(errors,[]);
-    console.log('PASS: all public pages at four widths, LocalBusiness metadata, QR and LINE, static case photos with JS off, category enhancements, six inquiry shortcuts and internal links.');
+    console.log('PASS: all public pages at four widths, LocalBusiness metadata, QR and LINE, static case photos with JS off, category enhancements, seven inquiry shortcuts and internal links.');
   } finally { await browser.close(); }
 })().catch(error=>{console.error(error);process.exitCode=1;}).finally(()=>server.close());
