@@ -84,13 +84,20 @@ const server = http.createServer((req,res) => {
           if(width===1280) assert.ok(await repair.evaluate(el=>el.querySelector('.service-repair-examples').getBoundingClientRect().right<=el.querySelector('.service-copy').getBoundingClientRect().left));
           if(screenshots) await repair.screenshot({path:path.join(screenshots,`repair-${width}.png`)});
           assert.equal(await page.locator('.advantage').count(),3);
-          assert.match(await page.locator('#personal-pricing .price-reference').innerText(),/1,540円\/m〜.*税込・材料・施工費込み/);
-          assert.match(await page.locator('#personal-pricing .price-tax-note').innerText(),/税抜参考価格：1,400円\/m〜/);
+          assert.match(await page.locator('#personal-pricing .price-reference').innerText(),/1,400円\/m〜.*税抜/);
+          const details = await page.locator('#personal-pricing .pricing-details').innerText();
+          assert.match(details,/1,540円\/m〜（税込）[\s]*（税抜1,400円・材料費・施工費込み）/);
+          assert.match(details,/天井は別料金、少量施工は最低料金あり/);
+          assert.match(details,/出張費・駐車場代は地域に応じて別途/);
+          assert.equal(await page.locator('.pricing-total-note').innerText(),'正式な料金は、写真または現地確認のうえ、作業前に総額をご案内します。');
           assert.ok(await page.locator('.site-proof').evaluate(el=>{
-            const titleFont=getComputedStyle(document.querySelector('.advantage h3'));
-            return [...el.querySelectorAll('dt')].every(dt=>getComputedStyle(dt).fontFamily===titleFont.fontFamily && getComputedStyle(dt).fontWeight===titleFont.fontWeight);
-          }), 'the proof labels share the existing advantage heading typography');
-          assert.match(await page.locator('#personal-pricing .price-note').innerText(),/最低施工料金.*出張費/);
+            const advantage = getComputedStyle(document.querySelector('.advantage p'));
+            const stats = [...el.querySelectorAll('.proof-figure')];
+            return stats.length===2 && stats.every(stat=>{
+              const proof = getComputedStyle(stat);
+              return ['fontFamily','fontSize','fontWeight','color'].every(property=>proof[property]===advantage[property]);
+            });
+          }), 'achievement figures share the existing advantage description typography');
           assert.match(await page.locator('.site-proof').innerText(),/400件以上[\s\S]*200件以上[\s\S]*T7040003023888/);
           assert.deepEqual((await page.locator('[data-services] a').evaluateAll(a=>a.map(x=>x.getAttribute('href')))).sort(),[...servicePaths].sort());
         }
