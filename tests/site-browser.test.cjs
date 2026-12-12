@@ -84,7 +84,12 @@ const server = http.createServer((req,res) => {
           if(width===1280) assert.ok(await repair.evaluate(el=>el.querySelector('.service-repair-examples').getBoundingClientRect().right<=el.querySelector('.service-copy').getBoundingClientRect().left));
           if(screenshots) await repair.screenshot({path:path.join(screenshots,`repair-${width}.png`)});
           assert.equal(await page.locator('.advantage').count(),3);
-          assert.match(await page.locator('#personal-pricing .price-reference').innerText(),/1,400円\/m.*材料・施工費込み/);
+          assert.match(await page.locator('#personal-pricing .price-reference').innerText(),/1,540円\/m〜.*税込・材料・施工費込み/);
+          assert.match(await page.locator('#personal-pricing .price-tax-note').innerText(),/税抜参考価格：1,400円\/m〜/);
+          assert.ok(await page.locator('.site-proof').evaluate(el=>{
+            const titleFont=getComputedStyle(document.querySelector('.advantage h3'));
+            return [...el.querySelectorAll('dt')].every(dt=>getComputedStyle(dt).fontFamily===titleFont.fontFamily && getComputedStyle(dt).fontWeight===titleFont.fontWeight);
+          }), 'the proof labels share the existing advantage heading typography');
           assert.match(await page.locator('#personal-pricing .price-note').innerText(),/最低施工料金.*出張費/);
           assert.match(await page.locator('.site-proof').innerText(),/400件以上[\s\S]*200件以上[\s\S]*T7040003023888/);
           assert.deepEqual((await page.locator('[data-services] a').evaluateAll(a=>a.map(x=>x.getAttribute('href')))).sort(),[...servicePaths].sort());

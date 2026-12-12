@@ -130,3 +130,8 @@
 - 内装補修图片区只用 wallpaper-restoration 与 white-grain-door 两组现有真实 Before/After，以 CSS 网格展示；只加简短案例标题与 Before/After 标签，不生成新图、不裁切、不拉伸、不覆盖占位文案。
 - 首页精选按截图编号固定为 wallpaper-restoration → wood-grain-door → cat-scratch-wallpaper → screen-replacement，共4条。截图编号2对应棕色木目ドア，不改真实照片配对；白木目ドア另用于内装補修服务图。
 - Works 继续保留全部7条；LINE 使用 https://line.me/ti/p/m7O5HD_iVK，保留缓存版本、noindex与表单不发送。
+
+## 2026-12-12 個人向けクロス料金（プレビュー）
+
+- 量産クロスは延長1mあたり税抜1,400円から。材料・施工費込み。個人向けの公開表示は税込総額を併記し、標準税率10%で税込1,540円/mから。旧記載の「1,400円/㎡」はこの料金には適用しない。
+- 最低施工料金と距離に応じた別途出張費の説明は維持する。実際の総額は施工前の見積で案内する。
